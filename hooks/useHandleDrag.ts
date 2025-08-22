@@ -1,8 +1,8 @@
 // D3Panel/core/useHandleDrag.ts
 'use client';
 import React from 'react';
-import type { WeightSeg } from './types';
-import { layoutFromWeightsIntPX, moveLeftEdgeToXAbs, moveRightEdgeToXAbs } from './layout';
+import type { WeightSeg } from '../core/types';
+import { layoutFromWeightsIntPX, moveLeftEdgeToXAbs, moveRightEdgeToXAbs } from '../core/layout';
 
 type DragEdge = 'left' | 'right';
 

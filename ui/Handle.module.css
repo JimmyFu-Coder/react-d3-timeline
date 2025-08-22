@@ -1,0 +1,10 @@
+.grip {
+  touch-action: none;   /* 移动端避免滚动干扰 */
+  cursor: ew-resize;
+}
+.line {
+  shape-rendering: crispEdges; /* 细线更锐利 */
+}
+.left, .right {
+  fill: transparent;
+}

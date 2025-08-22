@@ -1,0 +1,20 @@
+.group { }
+
+.barHi { 
+  fill: #4a90e2; 
+}
+
+.text { 
+  fill: #fff; 
+  font-size: 11px; 
+  pointer-events: none; 
+}
+
+.hovered .bar { 
+  filter: brightness(1.05); 
+  outline: 1px solid rgba(0,0,0,0.22); 
+}
+
+.disabled .bar { 
+  fill: #cfd8e3; 
+}

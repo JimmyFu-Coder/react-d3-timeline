@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
-import type { WeightSeg } from './types';
-import { layoutFromWeightsIntPX } from './pixelLayout';
+import type { WeightSeg } from '../core/types';
+import { layoutFromWeightsIntPX } from '../core/pixelLayout';
 
 /**
  * 按权重计算“整数像素”布局（带余数分配，保证 sum(px) === width）
