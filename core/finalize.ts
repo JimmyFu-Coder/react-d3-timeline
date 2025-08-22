@@ -4,20 +4,20 @@ import { sumWeights } from './weights';
 
 export function coalesceSlack(segs: WeightSeg[]): WeightSeg[] {
   if (segs.length === 0) return segs;
-  const out: WeightSeg[] = [segs[0]];
+  const out: WeightSeg[] = [{ ...segs[0] }];
   for (let i = 1; i < segs.length; i++) {
     const cur = segs[i];
     const prev = out[out.length - 1];
     if (prev.slack && cur.slack) {
       prev.weight += cur.weight;
     } else {
-      out.push(cur);
+      out.push({ ...cur });
     }
   }
   return out;
 }
 
-/** 将小于 minPx 的段并入左右（优先权重较大的一侧），必要时删除 */
+
 export function enforceMinPx(
   segs: WeightSeg[],
   width: number,
@@ -25,7 +25,7 @@ export function enforceMinPx(
 ): WeightSeg[] {
   if (minPx <= 0 || segs.length === 0) return segs;
 
-  const factor = (sumWeights(segs) || 1) / Math.max(1, width); // weight per px
+  const factor = (sumWeights(segs) || 1) / Math.max(1, width); 
   const minW = minPx * factor;
 
   const next = segs.slice();

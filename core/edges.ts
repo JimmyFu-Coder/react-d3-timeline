@@ -5,11 +5,11 @@ import { finalize } from './finalize';
 import { clamp, snapPx } from './clamp';
 import { slackId } from './ids';
 
-/** 右边界移到 targetRightX（绝对像素，可跨段） */
+
 export function moveRightEdgeToXAbs(
   segs: WeightSeg[],
   i: number,
-  targetRightX: number,   // 0..width
+  targetRightX: number,  
   width: number,
   minPx = 0,
   deleteBelowPx = 1,
@@ -27,7 +27,7 @@ export function moveRightEdgeToXAbs(
   desired = snapPx(desired, gridPx);
   if (desired === curRightX) return segs;
 
-  let need = desired - curRightX; // >0 扩，<0 收
+  let need = desired - curRightX; 
 
   if (need > 0) {
     let j = i + 1;
@@ -66,7 +66,7 @@ export function moveRightEdgeToXAbs(
     }
   }
 
-  // 合并连续 slack（基于 segs.slack）
+
   const mergedPx: number[] = [];
   const mergedSegs: WeightSeg[] = [];
   for (let k = 0; k < pxArr.length; k++) {
@@ -80,7 +80,6 @@ export function moveRightEdgeToXAbs(
     }
   }
 
-  // 删除过小片段（<= deleteBelowPx），并入邻居
   for (let k = 0; k < mergedPx.length; ) {
     if (mergedPx[k] <= deleteBelowPx) {
       const L = k - 1;
@@ -116,11 +115,10 @@ export function moveRightEdgeToXAbs(
   return finalize(next, width, minPx);
 }
 
-/** 左边界移到 targetLeftX（绝对像素，可跨段） */
 export function moveLeftEdgeToXAbs(
   segs: WeightSeg[],
   i: number,
-  targetLeftX: number,    // 0..width
+  targetLeftX: number,   
   width: number,
   minPx = 0,
   deleteBelowPx = 1,
@@ -138,7 +136,7 @@ export function moveLeftEdgeToXAbs(
   const curLeftX = layout[i].x;
   if (desired === curLeftX) return segs;
 
-  let need = curLeftX - desired; // >0 左扩，<0 右收（左边界右移）
+  let need = curLeftX - desired; 
 
   if (need > 0) {
     let j = i - 1;
@@ -151,7 +149,7 @@ export function moveLeftEdgeToXAbs(
       if (pxArr[j] <= deleteBelowPx) {
         pxArr.splice(j, 1);
         segs = segs.slice(0, j).concat(segs.slice(j + 1));
-        i -= 1; // 当前段索引左移
+        i -= 1; 
         j = i - 1;
       } else {
         j -= 1;
@@ -161,7 +159,7 @@ export function moveLeftEdgeToXAbs(
       pxArr[i] += need;
       pxArr.unshift(need);
       segs = [{ id: slackId('HEAD'), weight: 0, slack: true }, ...segs];
-      i += 1; // 因头部插入，索引右移
+      i += 1; 
       need = 0;
     }
   } else {

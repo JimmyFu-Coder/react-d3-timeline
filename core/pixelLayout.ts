@@ -2,7 +2,14 @@
 import type { WeightSeg } from './types';
 import { sumWeights } from './weights';
 
-/** 整数像素布局 + 余数分配，保证 sum(px) === width */
+/**
+ * Integer pixel layout with remainder distribution.
+ * Ensures sum of all segment pixel widths equals the given width.
+ *
+ * @param width - Total width in pixels.
+ * @param segs - Array of weight segments.
+ * @returns Array of objects with x (start position) and wPx (width in pixels) for each segment.
+ */
 export function layoutFromWeightsIntPX(
   width: number,
   segs: WeightSeg[]
@@ -32,7 +39,14 @@ export function layoutFromWeightsIntPX(
   return out;
 }
 
-/** 把像素布局映回权重（保留其他字段） */
+/**
+ * Maps a pixel layout back to weights, preserving other segment fields.
+ *
+ * @param width - Total width in pixels.
+ * @param segs - Array of weight segments.
+ * @param px - Array of pixel widths for each segment.
+ * @returns Array of WeightSeg with updated weights.
+ */
 export function weightsFromLayoutPX(
   width: number,
   segs: WeightSeg[],
@@ -46,6 +60,13 @@ export function weightsFromLayoutPX(
   return next;
 }
 
+/**
+ * Calculates the weight-per-pixel factor for a given width and segments.
+ *
+ * @param width - Total width in pixels.
+ * @param segs - Array of weight segments.
+ * @returns Weight per pixel.
+ */
 function pxToWeightFactor(width: number, segs: WeightSeg[]): number {
   const total = sumWeights(segs) || 1;
   return total / Math.max(1, width);

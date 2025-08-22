@@ -1,5 +1,4 @@
 // D3Panel/core/layout.ts
-// 自包含实现：像素对齐 + 绝对坐标拖拽（可跨段）
 
 import type { WeightSeg } from './types';
 
@@ -78,10 +77,7 @@ export function coalesceSlack(segs: WeightSeg[]): WeightSeg[] {
   return out;
 }
 
-/**
- * enforceMinPx：
- * - 将小于 minPx 的段并入左右（优先权重较大的一侧），必要时删除
- */
+
 export function enforceMinPx(segs: WeightSeg[], width: number, minPx: number): WeightSeg[] {
   if (minPx <= 0 || segs.length === 0) return segs;
 
@@ -102,7 +98,6 @@ export function enforceMinPx(segs: WeightSeg[], width: number, minPx: number): W
         next[R] = { ...next[R], weight: next[R].weight + next[i].weight };
         next.splice(i, 1);
       } else {
-        // 单段且过小：删除
         next.splice(i, 1);
       }
     } else {
@@ -124,13 +119,12 @@ export function assertInvariants(segs: WeightSeg[]) {
   }
 }
 
-// 可选：网格吸附（传 gridPx = 0/1 则等效不吸附）
 export function snapPx(px: number, gridPx: number): number {
   if (!gridPx || gridPx <= 1) return px;
   return Math.round(px / gridPx) * gridPx;
 }
 
-// 统一收尾
+
 export function finalize(segs: WeightSeg[], width: number, minPx: number): WeightSeg[] {
   let out = coalesceSlack(segs);
   out = enforceMinPx(out, width, minPx);
@@ -138,15 +132,15 @@ export function finalize(segs: WeightSeg[], width: number, minPx: number): Weigh
   return out;
 }
 
-// ---------- 绝对坐标：右边界移动到 targetRightX（可跨段） ----------
+
 export function moveRightEdgeToXAbs(
   segs: WeightSeg[],
   i: number,
-  targetRightX: number, // 容器相对像素（0..width）
+  targetRightX: number, 
   width: number,
   minPx = 0,
   deleteBelowPx = 1,
-  gridPx = 0, // 可选吸附像素
+  gridPx = 0, 
 ): WeightSeg[] {
   if (i < 0 || i >= segs.length) return segs;
 
@@ -161,10 +155,9 @@ export function moveRightEdgeToXAbs(
 
   if (desired === curRightX) return segs;
 
-  let need = desired - curRightX; // >0 向右扩，<0 向右收
+  let need = desired - curRightX; 
 
   if (need > 0) {
-    // 从右侧连续段依次借像素，不足则删除该段；借不到则在尾部追加 slack
     let j = i + 1;
     while (need > 0 && j < pxArr.length) {
       const take = Math.min(need, pxArr[j]);
@@ -186,7 +179,6 @@ export function moveRightEdgeToXAbs(
       need = 0;
     }
   } else {
-    // need < 0：向右收缩，把像素给右邻；没有右邻就创建尾部 slack
     let give = -need;
     const canGive = Math.max(0, pxArr[i] - minPx);
     give = Math.min(give, canGive);
@@ -202,7 +194,6 @@ export function moveRightEdgeToXAbs(
     }
   }
 
-  // 合并连续 slack（基于 segs 的 slack 标记）
   const mergedPx: number[] = [];
   const mergedSegs: WeightSeg[] = [];
   for (let k = 0; k < pxArr.length; k++) {
@@ -216,7 +207,6 @@ export function moveRightEdgeToXAbs(
     }
   }
 
-  // 删除过小片段（<= deleteBelowPx），并入邻居
   for (let k = 0; k < mergedPx.length; ) {
     if (mergedPx[k] <= deleteBelowPx) {
       const L = k - 1;
@@ -239,7 +229,6 @@ export function moveRightEdgeToXAbs(
     }
   }
 
-  // 兜底：确保第 i 段 >= minPx
   if (i < mergedPx.length && mergedPx[i] < minPx) {
     const deficit = minPx - mergedPx[i];
     const R = i + 1;
@@ -253,11 +242,10 @@ export function moveRightEdgeToXAbs(
   return finalize(next, width, minPx);
 }
 
-// ---------- 绝对坐标：左边界移动到 targetLeftX（可跨段） ----------
 export function moveLeftEdgeToXAbs(
   segs: WeightSeg[],
   i: number,
-  targetLeftX: number, // 容器相对像素（0..width）
+  targetLeftX: number, 
   width: number,
   minPx = 0,
   deleteBelowPx = 1,
@@ -275,10 +263,9 @@ export function moveLeftEdgeToXAbs(
   const curLeftX = layout[i].x;
   if (desired === curLeftX) return segs;
 
-  let need = curLeftX - desired; // >0 向左扩，<0 向右收（左边界右移）
+  let need = curLeftX - desired; 
 
   if (need > 0) {
-    // 向左扩：从左邻依次借像素，不足则删除；借不到则在头部生成 slack
     let j = i - 1;
     while (need > 0 && j >= 0) {
       const take = Math.min(need, pxArr[j]);
