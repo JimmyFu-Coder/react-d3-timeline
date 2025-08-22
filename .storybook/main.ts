@@ -1,11 +1,11 @@
 // .storybook/main.ts
-import type { StorybookConfig } from '@storybook/react-vite';
+import type { StorybookConfig } from "@storybook/react-vite";
 
 const config: StorybookConfig = {
-  framework: '@storybook/react-vite',
+  framework: "@storybook/react-vite",
   stories: [
-    '../src/**/*.mdx',
-    '../src/**/*.stories.@(js|jsx|ts|tsx)',
+    "../*.stories.@(js|jsx|ts|tsx|mdx)", // 扫描项目根
+    "../stories/**/*.stories.@(js|jsx|ts|tsx|mdx)", // 如果有单独 stories 文件夹
   ],
 };
 export default config;
